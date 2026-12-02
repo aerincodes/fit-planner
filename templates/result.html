@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Your Plan{% endblock %}
+
+{% block content %}
+{% set d = data %}
+{# Position of the BMI marker on a 15-40 scale, clamped to 0-100% #}
+{% set bmi_pos = [ [ ((d.bmi - 15) / 25 * 100), 0 ]|max, 100 ]|min %}
+{% set total_macro = d.diet.protein_g * 4 + d.diet.carbs_g * 4 + d.diet.fat_g * 9 %}
+
+<div class="container py-4">
+
+  {# ---------- Header + actions ---------- #}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 reveal">
+    <div>
+      <span class="badge rounded-pill text-bg-primary mb-2"><i class="bi bi-bullseye"></i> {{ d.goal_label }}</span>
+      <h2 class="fw-bold mb-0">{{ d.inputs.name }}'s <span class="gradient-text">Workout Plan</span></h2>
+      <p class="text-muted mb-0">{{ d.inputs.level|title }} &middot; {{ d.inputs.days_per_week }} days/week &middot; {{ d.inputs.location|title }} &middot; {{ record.created_at.strftime('%d %b %Y') }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 no-print">
+      <a href="{{ url_for('download_pdf', record_id=record.id) }}" class="btn btn-fp"><i class="bi bi-file-earmark-pdf-fill"></i> Download PDF</a>
+      <button onclick="window.print()" class="btn btn-outline-fp"><i class="bi bi-printer"></i> Print</button>
+      <a href="{{ url_for('workout_form') }}" class="btn btn-outline-fp"><i class="bi bi-plus-circle"></i> New plan</a>
+    </div>
+  </div>
+
+  {# ---------- BMI + calorie cards ---------- #}
+  <div class="row g-3 mb-4">
+    <div class="col-lg-5 reveal">
+      <div class="glass p-4 h-100">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+          <div><div class="text-muted small">Your BMI</div><div class="display-5 fw-bold gradient-text">{{ d.bmi }}</div></div>
+          <span class="badge rounded-pill fs-6 text-bg-{{ {'Underweight': 'info', 'Normal weight': 'success', 'Overweight': 'warning', 'Obese': 'danger'}[d.bmi_category] }}">{{ d.bmi_category }}</span>
+        </div>
+        <div class="bmi-track"><div class="bmi-marker" data-pos="{{ bmi_pos|round(1) }}" style="left: {{ bmi_pos|round(1) }}%"></div></div>
+        <div class="bmi-scale"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>
+        <p class="small text-muted mt-3 mb-0">{{ d.inputs.height_cm }} cm &middot; {{ d.inputs.weight_kg }} kg &middot; {{ d.inputs.age }} yrs</p>
+      </div>
+    </div>
+    <div class="col-lg-7 reveal delay-2">
+      <div class="glass p-4 h-100">
+        <h6 class="fw-bold mb-3"><i class="bi bi-fire text-danger"></i> Daily targets</h6>
+        <div class="row text-center g-2 mb-3">
+          <div class="col-6 col-sm-3"><div class="fs-4 fw-bold">{{ d.diet.target_calories }}</div><div class="small text-muted">kcal</div></div>
+          <div class="col-6 col-sm-3"><div class="fs-4 fw-bold">{{ d.diet.protein_g }} g</div><div class="small text-muted">Protein</div></div>
+          <div class="col-6 col-sm-3"><div class="fs-4 fw-bold">{{ d.diet.carbs_g }} g</div><div class="small text-muted">Carbs</div></div>
+          <div class="col-6 col-sm-3"><div class="fs-4 fw-bold">{{ d.diet.fat_g }} g</div><div class="small text-muted">Fat</div></div>
+        </div>
+        {% for label, grams, mult, cls in [('Protein', d.diet.protein_g, 4, 'bg-protein'), ('Carbs', d.diet.carbs_g, 4, 'bg-carbs'), ('Fat', d.diet.fat_g, 9, 'bg-fat')] %}
+          {% set pct = (grams * mult / total_macro * 100)|round|int %}
+          <div class="d-flex justify-content-between small"><span>{{ label }}</span><span>{{ pct }}% of calories</span></div>
+          <div class="progress mb-2" style="height: 9px;"><div class="progress-bar {{ cls }}" data-width="{{ pct }}" style="width: {{ pct }}%"></div></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {# ---------- Tabs ---------- #}
+  <ul class="nav nav-pills mb-3 gap-1 flex-wrap no-print" id="planTabs" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-plan" type="button"><i class="bi bi-calendar-week"></i> Workout</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-diet" type="button"><i class="bi bi-egg-fried"></i> Diet</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-tips" type="button"><i class="bi bi-heart-pulse"></i> Health tips</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-prog" type="button"><i class="bi bi-graph-up-arrow"></i> 4-week progression</button></li>
+  </ul>
+
+  <div class="tab-content">
+
+    {# ===== Workout tab ===== #}
+    <div class="tab-pane fade show active" id="tab-plan">
+      <div class="accordion" id="weekAcc">
+        {% for day in d.plan %}
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button {{ '' if loop.first else 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#day{{ loop.index }}">
+              <span class="badge rounded-pill text-bg-{{ 'secondary' if day.rest_day else 'primary' }} day-badge me-3">{{ day.weekday }}</span>
+              <span>{{ day.title }}</span>
+              <span class="text-muted small ms-2 d-none d-md-inline">- {{ day.focus }}</span>
+            </button>
+          </h2>
+          <div id="day{{ loop.index }}" class="accordion-collapse collapse {{ 'show' if loop.first }}" data-bs-parent="#weekAcc">
+            <div class="accordion-body">
+              {% if day.rest_day %}
+                <p class="mb-0"><i class="bi bi-moon-stars-fill text-primary"></i> Rest and recover today. A 20-30 minute easy walk, stretching, plenty of water and good sleep help your muscles rebuild.</p>
+              {% else %}
+                <p class="small text-muted mb-2"><i class="bi bi-thermometer-sun"></i> <strong>Warm-up:</strong> {{ day.warmup }}</p>
+                <div class="table-responsive">
+                  <table class="table align-middle">
+                    <thead><tr><th>Exercise</th><th class="text-center">Sets</th><th>Reps / Time</th><th>Rest</th><th class="d-none d-md-table-cell">Tip</th></tr></thead>
+                    <tbody>
+                      {% for ex in day.exercises %}
+                      <tr>
+                        <td class="fw-semibold">{{ ex.name }}</td>
+                        <td class="text-center"><span class="badge text-bg-light border">{{ ex.sets }}</span></td>
+                        <td>{{ ex.reps }}</td><td>{{ ex.rest }}</td>
+                        <td class="small text-muted d-none d-md-table-cell">{{ ex.note }}</td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                <p class="small text-muted mb-0"><i class="bi bi-snow2"></i> <strong>Cool-down:</strong> {{ day.cooldown }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# ===== Diet tab ===== #}
+    <div class="tab-pane fade" id="tab-diet">
+      <div class="row g-3 mb-3">
+        {% for m in d.diet.meals %}
+        <div class="col-md-6 col-lg-4">
+          <div class="glass meal-card hover-lift">
+            <h6 class="fw-bold gradient-text mb-1">{{ m.meal }}</h6>
+            <p class="mb-0 small">{{ m.suggestion }}</p>
+          </div>
+        </div>
+        {% endfor %}
+        <div class="col-md-6 col-lg-4">
+          <div class="glass meal-card hover-lift">
+            <h6 class="fw-bold gradient-text mb-1"><i class="bi bi-droplet-fill"></i> Hydration</h6>
+            <p class="mb-0 small">Aim for about <strong>{{ d.diet.water_litres }} litres</strong> of water per day (more on hot or heavy training days).</p>
+          </div>
+        </div>
+      </div>
+      <div class="glass p-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb-fill text-warning"></i> Diet guidance</h6>
+        {% for tip in d.diet.tips %}<div class="tip-item"><i class="bi bi-check-circle-fill"></i><span>{{ tip }}</span></div>{% endfor %}
+        <p class="small text-muted mb-0">Maintenance calories estimate: {{ d.diet.maintenance_calories }} kcal/day. Portions are a starting point - adjust to your hunger, energy and results.</p>
+      </div>
+    </div>
+
+    {# ===== Tips tab ===== #}
+    <div class="tab-pane fade" id="tab-tips">
+      <div class="glass p-4">
+        {% for tip in d.tips %}<div class="tip-item"><i class="bi bi-heart-pulse-fill"></i><span>{{ tip }}</span></div>{% endfor %}
+      </div>
+    </div>
+
+    {# ===== Progression tab ===== #}
+    <div class="tab-pane fade" id="tab-prog">
+      <div class="glass p-4">
+        {% for step in d.progression %}<div class="tip-item"><span class="step-num flex-shrink-0" style="width:34px;height:34px;font-size:1rem">{{ loop.index }}</span><span class="pt-1">{{ step }}</span></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {% if d.inputs.injury %}
+  <div class="alert alert-warning mt-4"><i class="bi bi-exclamation-triangle-fill"></i> <strong>Your note:</strong> "{{ d.inputs.injury }}". Exercises were adjusted using keywords only. Please confirm with a doctor or physiotherapist.</div>
+  {% endif %}
+</div>
+{% endblock %}

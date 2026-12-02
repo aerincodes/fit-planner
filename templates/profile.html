@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 980px;">
+  <div class="glass p-4 mb-4 reveal">
+    <div class="d-flex flex-wrap align-items-center gap-4">
+      <div class="avatar">{{ current_user.name[0]|upper }}</div>
+      <div class="flex-grow-1">
+        <h3 class="fw-bold mb-0">{{ current_user.name }}</h3>
+        <p class="text-muted mb-2"><i class="bi bi-envelope"></i> {{ current_user.email }}</p>
+        <span class="badge rounded-pill text-bg-primary me-1"><i class="bi bi-journal-check"></i> {{ plans }} plan{{ '' if plans == 1 else 's' }}</span>
+        <span class="badge rounded-pill text-bg-secondary"><i class="bi bi-calendar-check"></i> Member since {{ current_user.created_at.strftime('%b %Y') }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6 reveal">
+      <div class="glass p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-person-gear text-primary"></i> Edit profile</h5>
+        <form method="post" novalidate>
+          {{ name_form.hidden_tag() }}
+          {{ field(name_form.name, "person") }}
+          {{ name_form.submit(class="btn btn-fp") }}
+        </form>
+      </div>
+    </div>
+    <div class="col-md-6 reveal delay-2">
+      <div class="glass p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock text-primary"></i> Change password</h5>
+        <form method="post" novalidate>
+          {{ pw_form.hidden_tag() }}
+          {{ field(pw_form.current, "key", autocomplete="current-password") }}
+          {{ field(pw_form.new, "lock", "Min 8 characters", autocomplete="new-password") }}
+          {{ field(pw_form.confirm, "shield-lock", autocomplete="new-password") }}
+          {{ pw_form.submit(class="btn btn-fp") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

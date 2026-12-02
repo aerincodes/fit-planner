@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+{# ================= HERO ================= #}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 reveal">
+        <span class="hero-badge glass mb-3"><i class="bi bi-stars text-warning"></i> Rule-based smart fitness planning</span>
+        <h1 class="mb-3">Your body. Your goal. <span class="gradient-text">Your personal plan.</span></h1>
+        <p class="lead text-muted mb-4">
+          Tell us your age, body stats, goal, level and equipment. FitPlanner instantly builds a weekly
+          workout schedule, a diet outline and health tips - and saves it so you can track your progress.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('workout_form') }}" class="btn btn-fp btn-lg px-4"><i class="bi bi-lightning-charge-fill"></i> Create my plan</a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-fp btn-lg px-4">Open dashboard</a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-fp btn-lg px-4"><i class="bi bi-rocket-takeoff-fill"></i> Get started free</a>
+            <a href="{{ url_for('about') }}" class="btn btn-outline-fp btn-lg px-4">How it works</a>
+          {% endif %}
+        </div>
+        <div class="d-flex gap-4 mt-4 text-muted small">
+          <span><i class="bi bi-check-circle-fill text-success"></i> Home &amp; gym plans</span>
+          <span><i class="bi bi-check-circle-fill text-success"></i> PDF download</span>
+          <span><i class="bi bi-check-circle-fill text-success"></i> Progress tracking</span>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center reveal delay-2">
+        <img src="{{ url_for('static', filename='images/hero.svg') }}" alt="Dumbbell, kettlebell and heartbeat illustration" class="hero-art float">
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ================= STATS STRIP ================= #}
+<section class="container stat-strip reveal">
+  <div class="glass p-4">
+    <div class="row text-center g-3">
+      <div class="col-6 col-md-3"><div class="num gradient-text"><span data-count="4">0</span></div><div class="text-muted">Fitness goals</div></div>
+      <div class="col-6 col-md-3"><div class="num gradient-text"><span data-count="70" data-suffix="+">0</span></div><div class="text-muted">Exercises in library</div></div>
+      <div class="col-6 col-md-3"><div class="num gradient-text"><span data-count="3">0</span></div><div class="text-muted">Experience levels</div></div>
+      <div class="col-6 col-md-3"><div class="num gradient-text"><span data-count="5">0</span></div><div class="text-muted">Plan options per week (2-6 days)</div></div>
+    </div>
+  </div>
+</section>
+
+{# ================= FEATURES ================= #}
+<section class="container py-5 mt-4">
+  <div class="text-center mb-5 reveal">
+    <h2 class="fw-bold">Everything you need in <span class="gradient-text">one place</span></h2>
+    <p class="text-muted">From the first BMI check to weekly progress charts.</p>
+  </div>
+  <div class="row g-4">
+    {% set features = [
+      ("calculator-fill", "", "BMI &amp; Calories", "Instant BMI with category plus a calorie and macro target for your goal."),
+      ("calendar-week-fill", "alt1", "Weekly Workout Plan", "A 7-day schedule with sets, reps, rest times and warm-ups, adjusted to your level."),
+      ("egg-fried", "alt2", "Diet Recommendations", "Vegetarian or non-vegetarian meal ideas with protein, carbs and fat targets."),
+      ("file-earmark-pdf-fill", "alt3", "PDF Export", "Download a clean, printable copy of any plan to keep on your phone."),
+      ("graph-up-arrow", "", "Progress Tracking", "Log your weight and weekly workouts and watch the chart move."),
+      ("shield-heart-fill", "alt1", "Injury Aware", "Mention a sore knee or back and risky exercises are swapped out automatically."),
+    ] %}
+    {% for icon, alt, title, text in features %}
+    <div class="col-md-6 col-lg-4 reveal delay-{{ loop.index0 % 3 + 1 }}">
+      <div class="glass p-4 h-100 hover-lift">
+        <span class="icon-bubble {{ alt }} mb-3"><i class="bi bi-{{ icon }}"></i></span>
+        <h5 class="fw-bold">{{ title|safe }}</h5>
+        <p class="text-muted mb-0">{{ text|safe }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{# ================= GOALS ================= #}
+<section class="container py-4">
+  <div class="text-center mb-5 reveal">
+    <h2 class="fw-bold">Pick a goal, <span class="gradient-text">we handle the rest</span></h2>
+  </div>
+  <div class="row g-4">
+    {% set goals = [
+      ("fire", "alt1", "Weight Loss", "Full-body circuits, cardio and HIIT with a gentle calorie deficit."),
+      ("heart-pulse-fill", "", "Muscle Gain", "Push / Pull / Legs split with progressive overload and high protein."),
+      ("trophy-fill", "alt3", "Strength Building", "Squat, bench press and deadlift with low reps and heavy weights."),
+      ("bullseye", "alt2", "General Fitness", "Balanced training, moderate cardio and mobility work."),
+    ] %}
+    {% for icon, alt, title, text in goals %}
+    <div class="col-sm-6 col-lg-3 reveal delay-{{ loop.index }}">
+      <div class="glass p-4 h-100 text-center hover-lift">
+        <span class="icon-bubble {{ alt }} mb-3"><i class="bi bi-{{ icon }}"></i></span>
+        <h5 class="fw-bold">{{ title }}</h5>
+        <p class="text-muted small mb-0">{{ text }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{# ================= HOW IT WORKS ================= #}
+<section class="container py-5">
+  <div class="text-center mb-5 reveal"><h2 class="fw-bold">How it works</h2></div>
+  <div class="row g-4 text-center">
+    {% for n, title, text in [(1, "Create an account", "Sign up in seconds - your plans stay private to you."),
+                              (2, "Fill the fitness form", "Body stats, goal, level, location, equipment and any injuries."),
+                              (3, "Get &amp; track your plan", "View, download as PDF, and log your weekly progress.")] %}
+    <div class="col-md-4 reveal delay-{{ n }}">
+      <span class="step-num mb-3">{{ n }}</span>
+      <h5 class="fw-bold">{{ title|safe }}</h5>
+      <p class="text-muted">{{ text|safe }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{# ================= CALL TO ACTION ================= #}
+<section class="container pb-4 reveal">
+  <div class="p-5 text-center text-white rounded-4" style="background: var(--fp-grad); box-shadow: var(--fp-shadow);">
+    <h2 class="fw-bold">Ready to start your fitness journey?</h2>
+    <p class="mb-4 opacity-75">It takes less than two minutes to get your first plan.</p>
+    <a href="{{ url_for('workout_form') if current_user.is_authenticated else url_for('register') }}" class="btn btn-light btn-lg px-5 fw-bold text-primary">
+      <i class="bi bi-lightning-charge-fill"></i> Build my plan
+    </a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, select %}
+{% block title %}New Workout Plan{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 980px;">
+  <div class="text-center mb-4 reveal">
+    <h2 class="fw-bold">Build your <span class="gradient-text">personalised plan</span></h2>
+    <p class="text-muted">The more accurate your details, the better your plan.</p>
+  </div>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    {# ---------- Step 1: About you ---------- #}
+    <div class="glass p-4 mb-4 reveal">
+      <h5 class="section-title mb-3"><span class="num">1</span> About you</h5>
+      <div class="row">
+        {{ field(form.name, "person", "Full name", cls="col-md-6") }}
+        {{ field(form.age, "calendar3", "Years", cls="col-md-3", type="number", min="14", max="80") }}
+        {{ select(form.gender, "gender-ambiguous", cls="col-md-3") }}
+        {{ field(form.height_cm, "rulers", "cm", cls="col-md-4", type="number", step="0.1") }}
+        {{ field(form.weight_kg, "speedometer", "kg", cls="col-md-4", type="number", step="0.1") }}
+        <div class="col-md-4 mb-3">
+          <label class="form-label">BMI preview</label>
+          <div class="form-control d-flex align-items-center fw-bold text-primary" id="bmiPreview" style="min-height: 46px;">--</div>
+        </div>
+      </div>
+    </div>
+
+    {# ---------- Step 2: Goal & level ---------- #}
+    <div class="glass p-4 mb-4 reveal">
+      <h5 class="section-title mb-3"><span class="num">2</span> Goal &amp; experience</h5>
+      <div class="row">
+        {{ select(form.goal, "bullseye", cls="col-md-4") }}
+        {{ select(form.level, "bar-chart-fill", cls="col-md-4") }}
+        {{ select(form.days_per_week, "calendar-week", cls="col-md-4") }}
+      </div>
+    </div>
+
+    {# ---------- Step 3: Where & equipment ---------- #}
+    <div class="glass p-4 mb-4 reveal">
+      <h5 class="section-title mb-3"><span class="num">3</span> Where do you train?</h5>
+      <div class="row">
+        {{ select(form.location, "geo-alt", cls="col-md-4") }}
+        {{ select(form.diet, "egg-fried", cls="col-md-4") }}
+      </div>
+      <div id="equipmentBox">
+        <label class="form-label">Available equipment <span class="text-muted fw-normal">(leave empty for bodyweight only)</span></label>
+        <ul class="equip-list">
+          {% for opt in form.equipment %}
+            <li>{{ opt() }} {{ opt.label }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div id="gymNote" class="alert alert-info mb-0" style="display:none;">
+        <i class="bi bi-building"></i> Gym selected - we assume full access to barbells, machines, cables and dumbbells.
+      </div>
+    </div>
+
+    {# ---------- Step 4: Health ---------- #}
+    <div class="glass p-4 mb-4 reveal">
+      <h5 class="section-title mb-3"><span class="num">4</span> Health notes</h5>
+      <div class="mb-2">
+        {{ form.injury.label(class="form-label") }}
+        {{ form.injury(class="form-control" ~ (" is-invalid" if form.injury.errors else ""), rows=3, id="injury",
+                       placeholder="e.g. mild knee pain, lower back disc issue, asthma. Leave blank if none.") }}
+        {% for e in form.injury.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        <div class="form-text">We use keywords such as knee, shoulder, back, wrist, ankle and hip to avoid risky exercises. This is not medical advice.</div>
+      </div>
+    </div>
+
+    <div class="text-center reveal">
+      {{ form.submit(class="btn btn-fp btn-lg px-5") }}
+    </div>
+  </form>
+</div>
+{% endblock %}

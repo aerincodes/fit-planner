@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="glass overflow-hidden mx-auto reveal" style="max-width: 900px;">
+    <div class="row g-0">
+      <div class="col-md-5 auth-art d-flex flex-column justify-content-center align-items-center text-center p-4">
+        <img src="{{ url_for('static', filename='images/auth.svg') }}" alt="Barbell illustration" class="img-fluid mb-3 float" style="max-width: 260px;">
+        <h3 class="fw-bold">Welcome back</h3>
+        <p class="opacity-75 mb-0">Your plans and progress are waiting.</p>
+      </div>
+      <div class="col-md-7 p-4 p-md-5">
+        <h2 class="fw-bold mb-1">Log in</h2>
+        <p class="text-muted mb-4">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          {{ field(form.email, "envelope", "you@example.com", autocomplete="email") }}
+          {{ field(form.password, "lock", "Your password", autocomplete="current-password") }}
+          <div class="form-check mb-4">
+            {{ form.remember(class="form-check-input", id="remember") }}
+            <label class="form-check-label" for="remember">Remember me</label>
+          </div>
+          {{ form.submit(class="btn btn-fp btn-lg w-100") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

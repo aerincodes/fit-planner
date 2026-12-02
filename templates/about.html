@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 1000px;">
+  <div class="text-center mb-5 reveal">
+    <h1 class="fw-bold">About <span class="gradient-text">FitPlanner</span></h1>
+    <p class="lead text-muted">Personalized Workout Plan Generator Using Python Flask</p>
+  </div>
+
+  <div class="glass p-4 p-md-5 mb-4 reveal">
+    <h4 class="fw-bold"><i class="bi bi-flag-fill text-primary"></i> Project objective</h4>
+    <p class="mb-0">FitPlanner is a responsive web application that generates a personalised workout plan from a user's age, height, weight, gender, goal, experience level, workout location, equipment and training days. It also returns BMI, a diet outline and health tips, and saves every plan so users can follow their history and progress.</p>
+  </div>
+
+  <div class="glass p-4 p-md-5 mb-4 reveal">
+    <h4 class="fw-bold"><i class="bi bi-lightbulb-fill text-primary"></i> Why I built this</h4>
+    <p>Whenever I started going to the gym, the hardest part wasn't the workout itself, it was knowing <em>what</em> to do. Most free plans online are one-size-fits-all, and the good ones are behind a paywall. I wanted something that looks at my own details (how many days I can actually train, what equipment I have at home, whether I'm veg) and gives me a plan that makes sense.</p>
+    <p class="mb-0">So I built FitPlanner. It's a rule-based system on purpose: every exercise it picks can be traced back to a rule I can explain, which mattered more to me than making it look "smart".</p>
+    <hr>
+    <p class="mb-0 small text-muted"><i class="bi bi-person-fill"></i> Designed and developed by <strong>Aryan Harpal</strong></p>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6 reveal">
+      <div class="glass p-4 h-100">
+        <h5 class="fw-bold"><i class="bi bi-cpu text-primary"></i> How the plan is created</h5>
+        <ol class="mb-0 ps-3">
+          <li class="mb-2">The form is validated on the server (Flask-WTF).</li>
+          <li class="mb-2">BMI and calorie needs are calculated from standard formulas.</li>
+          <li class="mb-2">A split is chosen from the goal and number of days.</li>
+          <li class="mb-2">Exercises are picked by equipment, level and injury filters.</li>
+          <li>The result is stored in SQLite and shown on the result page.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="col-md-6 reveal delay-2">
+      <div class="glass p-4 h-100">
+        <h5 class="fw-bold"><i class="bi bi-stack text-primary"></i> Technology stack</h5>
+        <div>
+          {% for t in ['Python 3', 'Flask', 'Flask-SQLAlchemy', 'Flask-Login', 'Flask-WTF', 'SQLite', 'ReportLab', 'HTML5', 'CSS3', 'Bootstrap 5', 'JavaScript', 'Chart.js'] %}
+            <span class="tech-badge">{{ t }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    {% for icon, title, text in [
+      ('shield-check', 'Secure by design', 'Hashed passwords, CSRF protection on every form, and per-user access checks on saved plans.'),
+      ('phone', 'Fully responsive', 'Bootstrap 5 grid, collapsible navbar and touch-friendly controls from phone to desktop.'),
+      ('moon-stars', 'Dark / light mode', 'Your theme choice is remembered between visits.')] %}
+    <div class="col-md-4 reveal delay-{{ loop.index }}">
+      <div class="glass p-4 h-100 text-center hover-lift">
+        <span class="icon-bubble mb-3"><i class="bi bi-{{ icon }}"></i></span>
+        <h6 class="fw-bold">{{ title }}</h6><p class="small text-muted mb-0">{{ text }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="alert alert-warning reveal">
+    <i class="bi bi-exclamation-triangle-fill"></i> <strong>Disclaimer:</strong> FitPlanner provides general fitness information using simple rules. It is not medical advice. Consult a doctor before starting any exercise or diet programme, especially if you have a medical condition or injury.
+  </div>
+</div>
+{% endblock %}

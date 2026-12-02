@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  {# ---------- Greeting ---------- #}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 reveal">
+    <div>
+      <h2 class="fw-bold mb-0">Hi, <span class="gradient-text">{{ current_user.name.split()[0] }}</span> <span class="pulse d-inline-block">&#128170;</span></h2>
+      <p class="text-muted mb-0">Here is your fitness overview.</p>
+    </div>
+    <a href="{{ url_for('workout_form') }}" class="btn btn-fp btn-lg"><i class="bi bi-plus-circle-fill"></i> New workout plan</a>
+  </div>
+
+  {# ---------- Stat cards ---------- #}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3 reveal delay-1">
+      <div class="glass stat-card hover-lift h-100">
+        <span class="icon-bubble mb-2"><i class="bi bi-journal-check"></i></span>
+        <div class="value">{{ records|length }}</div><div class="text-muted small">Plans generated</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3 reveal delay-2">
+      <div class="glass stat-card hover-lift h-100">
+        <span class="icon-bubble alt2 mb-2"><i class="bi bi-activity"></i></span>
+        <div class="value">{{ latest_data.bmi if latest_data else '--' }}</div>
+        <div class="text-muted small">Latest BMI {% if latest_data %}({{ latest_data.bmi_category }}){% endif %}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3 reveal delay-3">
+      <div class="glass stat-card hover-lift h-100">
+        <span class="icon-bubble alt1 mb-2"><i class="bi bi-bullseye"></i></span>
+        <div class="value fs-4 pt-1">{{ latest_data.goal_label if latest_data else '--' }}</div>
+        <div class="text-muted small">Current goal</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3 reveal delay-4">
+      <div class="glass stat-card hover-lift h-100">
+        <span class="icon-bubble alt3 mb-2"><i class="bi bi-clipboard2-pulse"></i></span>
+        <div class="value">{{ logs|length }}</div><div class="text-muted small">Progress check-ins</div>
+      </div>
+    </div>
+  </div>
+
+  {# ---------- Latest plan ---------- #}
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7 reveal">
+      <div class="glass p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-calendar-week text-primary"></i> Your latest weekly plan</h5>
+        {% if latest %}
+          <div class="week-strip mb-3">
+            {% for day in latest_data.plan %}
+              <div class="week-pill {{ '' if day.rest_day else 'on' }}" title="{{ day.title }}">
+                {{ day.weekday[:3] }}<br><i class="bi bi-{{ 'moon-stars' if day.rest_day else 'lightning-charge-fill' }}"></i>
+              </div>
+            {% endfor %}
+          </div>
+          <p class="mb-1"><strong>{{ latest_data.goal_label }}</strong> &middot; {{ latest_data.inputs.level|title }} &middot; {{ latest_data.inputs.days_per_week }} days/week &middot; {{ latest_data.inputs.location|title }}</p>
+          <p class="text-muted small">Created {{ latest.created_at.strftime('%d %b %Y') }}</p>
+          <a href="{{ url_for('result', record_id=latest.id) }}" class="btn btn-fp btn-sm me-1"><i class="bi bi-eye"></i> View plan</a>
+          <a href="{{ url_for('download_pdf', record_id=latest.id) }}" class="btn btn-outline-fp btn-sm"><i class="bi bi-download"></i> PDF</a>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-clipboard2-plus"></i>
+            <p class="mt-2 text-muted">You have no plans yet. Create your first one in under two minutes.</p>
+            <a href="{{ url_for('workout_form') }}" class="btn btn-fp">Create my plan</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# ---------- Progress bars ---------- #}
+    <div class="col-lg-5 reveal delay-2">
+      <div class="glass p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-trophy text-warning"></i> This week</h5>
+        <div class="d-flex justify-content-between small mb-1"><span>Workouts completed</span><strong>{{ done }} / {{ planned or '-' }}</strong></div>
+        <div class="progress mb-4"><div class="progress-bar" data-width="{{ week_pct }}" style="width: {{ week_pct }}%"></div></div>
+
+        <div class="d-flex justify-content-between small mb-1"><span>Weight change since first check-in</span>
+          <strong>{{ '%+.1f'|format(weight_change) }} kg</strong></div>
+        {% set goal_key = latest_data.inputs.goal if latest_data else '' %}
+        <div class="progress mb-2"><div class="progress-bar bg-carbs" data-width="{{ [ (weight_change|abs) * 10, 100 ]|min }}" style="width: {{ [ (weight_change|abs) * 10, 100 ]|min }}%"></div></div>
+        <p class="small text-muted mb-0">
+          {% if logs|length < 2 %}Add two or more check-ins to see your trend.
+          {% elif goal_key == 'weight_loss' and weight_change < 0 %}Great - you are moving in the right direction!
+          {% elif goal_key == 'muscle_gain' and weight_change > 0 %}Nice - steady gain is the goal.
+          {% else %}Consistency matters more than any single week.{% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {# ---------- Progress tracking section ---------- #}
+  <div class="row g-4" id="progress">
+    <div class="col-lg-4 reveal">
+      <div class="glass p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-clipboard2-pulse text-primary"></i> Log progress</h5>
+        <form action="{{ url_for('add_progress') }}" method="post" novalidate>
+          {{ form.hidden_tag() }}
+          {{ field(form.weight_kg, "speedometer2", "e.g. 68.5", step="0.1", type="number") }}
+          {{ field(form.workouts_done, "check2-circle", "0", type="number", min="0", max="14") }}
+          {{ field(form.note, "pencil", "How did the week go?") }}
+          {{ form.submit(class="btn btn-fp w-100") }}
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-8 reveal delay-2">
+      <div class="glass p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-graph-up text-success"></i> Weight trend</h5>
+        {% if logs %}
+          <div style="height: 260px;">
+            <canvas id="weightChart" data-labels='{{ chart_labels|tojson }}' data-values='{{ chart_values|tojson }}'></canvas>
+          </div>
+          <div class="table-responsive mt-3" style="max-height: 180px;">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>Date</th><th>Weight</th><th>Workouts</th><th>Note</th></tr></thead>
+              <tbody>
+                {% for log in logs|reverse %}
+                <tr><td>{{ log.created_at.strftime('%d %b %Y') }}</td><td>{{ log.weight_kg }} kg</td><td>{{ log.workouts_done }}</td><td class="text-muted">{{ log.note }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state"><i class="bi bi-graph-up-arrow"></i><p class="text-muted mt-2 mb-0">Your chart appears after your first check-in.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart/chart.umd.min.js') }}"></script>
+{% endblock %}

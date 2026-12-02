@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="glass overflow-hidden mx-auto reveal" style="max-width: 940px;">
+    <div class="row g-0">
+      {# Left: illustration panel (hidden on very small screens' height via stacking) #}
+      <div class="col-md-5 auth-art d-flex flex-column justify-content-center align-items-center text-center p-4">
+        <img src="{{ url_for('static', filename='images/auth.svg') }}" alt="Barbell illustration" class="img-fluid mb-3 float" style="max-width: 280px;">
+        <h3 class="fw-bold">Join FitPlanner</h3>
+        <p class="opacity-75 mb-0">Personalised workouts, diet ideas and progress tracking - free.</p>
+      </div>
+      {# Right: the form #}
+      <div class="col-md-7 p-4 p-md-5">
+        <h2 class="fw-bold mb-1">Create your account</h2>
+        <p class="text-muted mb-4">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          {{ field(form.name, "person", "Your full name", autocomplete="name") }}
+          {{ field(form.email, "envelope", "you@example.com", autocomplete="email") }}
+          <div class="row">
+            {{ field(form.password, "lock", "Min 8 chars, letter + number", cls="col-sm-6", autocomplete="new-password") }}
+            {{ field(form.confirm, "shield-lock", "Repeat password", cls="col-sm-6", autocomplete="new-password") }}
+          </div>
+          {{ form.submit(class="btn btn-fp btn-lg w-100") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

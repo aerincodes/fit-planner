@@ -1,0 +1,29 @@
+{# _macros.html - reusable form-field renderer so every form looks the same #}
+
+{# One labelled input with an icon and validation errors. #}
+{% macro field(f, icon="", placeholder="", cls="") %}
+  <div class="mb-3 {{ cls }}">
+    {{ f.label(class="form-label") }}
+    <div class="input-group has-validation">
+      {% if icon %}<span class="input-group-text"><i class="bi bi-{{ icon }}"></i></span>{% endif %}
+      {% if f.errors %}
+        {{ f(class="form-control is-invalid", placeholder=placeholder, id=f.name, **kwargs) }}
+      {% else %}
+        {{ f(class="form-control", placeholder=placeholder, id=f.name, **kwargs) }}
+      {% endif %}
+      {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+{% endmacro %}
+
+{# A <select> with an icon. #}
+{% macro select(f, icon="", cls="") %}
+  <div class="mb-3 {{ cls }}">
+    {{ f.label(class="form-label") }}
+    <div class="input-group has-validation">
+      {% if icon %}<span class="input-group-text"><i class="bi bi-{{ icon }}"></i></span>{% endif %}
+      {{ f(class="form-select" ~ (" is-invalid" if f.errors else ""), id=f.name) }}
+      {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+{% endmacro %}
